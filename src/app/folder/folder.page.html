@@ -1,0 +1,163 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="dark">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>
+      {{ folder === 'Catalogo' ? 'Catálogo' : folder === 'Personalizar' ? 'Personalizar producto' : 'Carrito y pago' }}
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+
+  <!-- ================= PANTALLA 2 DE CANVA: CATÁLOGO ================= -->
+  <div *ngIf="folder === 'Catalogo'">
+    <ion-refresher slot="fixed" (ionRefresh)="refrescarCatalogo($event)">
+      <ion-refresher-content pullingText="Desliza para actualizar menú..."></ion-refresher-content>
+    </ion-refresher>
+
+    <ion-searchbar
+      placeholder="Buscar..."
+      [(ngModel)]="textoBusqueda"
+      animated="true">
+    </ion-searchbar>
+
+    <p style="font-size: 12px; color: gray; text-align: center; margin: 4px 0;">
+      Mantén presionado un producto para ver detalles • Desliza abajo para refrescar
+    </p>
+
+    <ion-grid>
+      <ion-row>
+        <ion-col size="6" *ngFor="let prod of productosFiltrados">
+          <ion-card
+            style="margin: 4px; text-align: center; border-radius: 12px;"
+            (mousedown)="iniciarPresion(prod)"
+            (mouseup)="cancelarPresion()"
+            (touchstart)="iniciarPresion(prod)"
+            (touchend)="cancelarPresion()">
+            <div style="background: #f4ece4; padding: 18px 0;">
+              <ion-icon name="cafe" style="font-size: 42px; color: #5c3a21;"></ion-icon>
+            </div>
+            <ion-card-header style="padding: 10px 6px 4px;">
+              <ion-card-title style="font-size: 14px; font-weight: bold;">{{ prod.nombre }}</ion-card-title>
+              <ion-card-subtitle style="font-size: 14px; color: #2e7d32; font-weight: bold;">${{ prod.precio }}</ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content style="padding: 6px 8px 12px;">
+<ion-button expand="block" size="small" color="dark" (click)="irAPersonalizar(prod, $event)">                Añadir
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <!-- ================= PANTALLA 3 DE CANVA: PERSONALIZAR PRODUCTO ================= -->
+  <div *ngIf="folder === 'Personalizar'" style="text-align: center;">
+    <ion-card style="border-radius: 14px; padding: 16px; background: #faf6f2;">
+      <ion-icon name="cafe" style="font-size: 64px; color: #5c3a21;"></ion-icon>
+      <h2 style="margin: 8px 0 2px; font-weight: bold;">{{ productoSeleccionado | uppercase }}</h2>
+      <ion-badge color="success">${{ precioSeleccionado }} MXN</ion-badge>
+    </ion-card>
+
+    <div style="text-align: left; margin-top: 16px;">
+      <p style="font-weight: bold; margin-bottom: 6px;">Tamaño</p>
+      <ion-segment [(ngModel)]="tamano" color="dark">
+        <ion-segment-button value="CH">
+          <ion-label>CH</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="MED">
+          <ion-label>MED</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="GDE">
+          <ion-label>GDE</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      <p style="font-weight: bold; margin: 18px 0 6px;">Leche</p>
+      <ion-segment [(ngModel)]="leche" color="dark">
+        <ion-segment-button value="Entera">
+          <ion-label>Entera</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="Deslactosada">
+          <ion-label>Deslactosada</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="Almendra">
+          <ion-label>Almendra</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
+
+    <ion-button
+      expand="block"
+      color="dark"
+      size="large"
+      style="margin-top: 28px;"
+      (click)="agregarAlCarrito()">
+      <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+      Agregar al carrito
+    </ion-button>
+  </div>
+
+  <!-- ================= PANTALLA 4 DE CANVA: CARRITO Y PAGO ================= -->
+  <div *ngIf="folder === 'Carrito'">
+    <h3 style="font-weight: bold; margin-top: 4px;">Resumen del pedido</h3>
+    <p style="font-size: 12px; color: gray; margin-top: -6px;">
+      Desliza un producto hacia la izquierda para quitarlo
+    </p>
+
+    <ion-list inset="true">
+      <ion-item-sliding *ngFor="let item of carrito; let i = index">
+        <ion-item>
+          <ion-label>{{ item.nombre }}</ion-label>
+          <ion-badge slot="end" color="medium">${{ item.precio }}</ion-badge>
+        </ion-item>
+        <ion-item-options side="end">
+          <ion-item-option color="danger" (click)="eliminarDelCarrito(i)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    </ion-list>
+
+    <ion-card style="padding: 12px; margin: 12px 0; background: #f4f4f4;">
+      <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: bold;">
+        <span>Total:</span>
+        <span>${{ totalCarrito }}</span>
+      </div>
+    </ion-card>
+
+    <h3 style="font-weight: bold;">Método de pago:</h3>
+    <ion-list inset="true">
+      <ion-radio-group [(ngModel)]="metodoPago">
+        <ion-item>
+          <ion-radio value="Tarjeta" justify="space-between">Tarjeta</ion-radio>
+        </ion-item>
+        <ion-item>
+          <ion-radio value="Efectivo" justify="space-between">Efectivo</ion-radio>
+        </ion-item>
+      </ion-radio-group>
+    </ion-list>
+
+    <ion-button
+      expand="block"
+      color="dark"
+      size="large"
+      style="margin-top: 20px;"
+      (click)="finalizarPedido()">
+      <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+      Finalizar pedido
+    </ion-button>
+   <ion-button
+      expand="block"
+      fill="outline"
+      color="dark"
+      style="margin-top: 10px;"
+      (click)="folder = 'Catalogo'">
+      <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+      Agregar otro producto
+    </ion-button> 
+  </div>
+
+</ion-content>
